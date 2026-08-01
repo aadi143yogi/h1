@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shri Shyam Hotel - Premium Luxury Stay</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Inter:wght@300;400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --neon-cyan:#00e5ff;
+  --neon-cyan-light:#7dfcff;
+  --neon-purple:#b14aff;
+  --neon-purple-deep:#7c1fd9;
+  --neon-pink:#ff2fb0;
+  --dark:#0a0a12;
+  --darker:#050508;
+  --panel:#12121e;
+  --panel-2:#181828;
+  --ink:#f3f1fa;
+  --text:#d8d4e6;
+  --text-light:#8f8aa8;
+  --accent:#ff2fb0;
+  --success:#00e59a;
+  --danger:#ff4d6a;
+  --white:#ffffff;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden;line-height:1.6}
+body::before{content:'';position:fixed;top:-20%;left:-10%;width:80vw;height:80vw;background:radial-gradient(circle,rgba(0,229,255,0.12) 0%,transparent 70%);z-index:-1;pointer-events:none}
+body::after{content:'';position:fixed;bottom:-20%;right:-10%;width:80vw;height:80vw;background:radial-gradient(circle,rgba(177,74,255,0.14) 0%,transparent 70%);z-index:-1;pointer-events:none}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;background:rgba(10,10,18,0.85);backdrop-filter:blur(24px);padding:20px 60px;display:flex;justify-content:space-between;align-items:center;z-index:1000;border-bottom:1px solid rgba(0,229,255,0.18);box-shadow:0 4px 30px rgba(0,229,255,0.08)}
+.nav-brand{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--neon-cyan-light);letter-spacing:3px;text-transform:uppercase;font-style:italic;text-shadow:0 0 25px rgba(0,229,255,0.45)}
+.nav-links{display:flex;gap:35px;align-items:center}
+.nav-links a{color:var(--ink);text-decoration:none;font-weight:500;font-size:0.95rem;letter-spacing:1.5px;text-transform:uppercase;transition:color 0.3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-5px;left:0;width:0%;height:2px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple));transition:width 0.3s}
+.nav-links a:hover{color:var(--neon-cyan-light)}
+.nav-links a:hover::after{width:100%}
+.nav-admin-btn{padding:12px 28px;background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff!important;border-radius:50px;font-weight:700!important;border:1px solid rgba(0,229,255,0.35);cursor:pointer;transition:all 0.3s;letter-spacing:1.5px;text-transform:uppercase;font-size:0.85rem;box-shadow:0 0 20px rgba(177,74,255,0.4)}
+.nav-admin-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(177,74,255,0.6);border-color:var(--neon-cyan)}
+
+/* HERO */
+.hero{height:100vh;background:linear-gradient(rgba(5,5,8,0.75),rgba(10,10,18,0.9)),url('img/hotel.jpg');background-size:cover;background-position:center;background-attachment:fixed;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:0 20px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(0,229,255,0.18) 0%,transparent 55%),radial-gradient(circle at 70% 70%,rgba(177,74,255,0.18) 0%,transparent 55%);pointer-events:none}
+.hero-content{position:relative;z-index:2;max-width:900px;animation:fadeUp 1.2s ease-out both}
+.hero-content h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,6vw,5.5rem);font-weight:900;margin-bottom:25px;text-shadow:0 0 40px rgba(0,229,255,0.5),3px 3px 0 rgba(0,0,0,0.5);line-height:1.1;letter-spacing:-2px}
+.hero-content h1 span{color:transparent;background:linear-gradient(135deg,var(--neon-cyan-light),var(--neon-pink));-webkit-background-clip:text;background-clip:text;font-style:italic;font-family:'Cormorant Garamond',serif;font-weight:300;letter-spacing:2px}
+.hero-content p{font-size:1.25rem;opacity:0.95;margin-bottom:12px;font-weight:300;letter-spacing:2px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.4rem}
+.hero-content .location{font-size:1rem;opacity:0.85;margin-bottom:35px;letter-spacing:3px;text-transform:uppercase;font-family:'Inter',sans-serif;font-size:0.9rem;color:var(--neon-cyan-light)}
+.hero-btns{display:flex;gap:25px;justify-content:center;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn-primary{padding:18px 45px;background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff;border:none;border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:3px;transition:all 0.3s;text-decoration:none;box-shadow:0 0 25px rgba(177,74,255,0.45);border:1px solid rgba(0,229,255,0.25)}
+.btn-primary:hover{transform:translateY(-4px);box-shadow:0 10px 40px rgba(177,74,255,0.7),0 0 15px rgba(0,229,255,0.3);border-color:var(--neon-cyan)}
+.btn-outline{padding:18px 45px;background:transparent;color:#fff;border:2px solid var(--neon-cyan);border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:3px;transition:all 0.3s;text-decoration:none;position:relative;overflow:hidden}
+.btn-outline::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,229,255,0.2),transparent);transition:left 0.5s}
+.btn-outline:hover::before{left:100%}
+.btn-outline:hover{background:rgba(0,229,255,0.1);border-color:var(--neon-cyan-light);color:var(--neon-cyan-light);box-shadow:0 0 20px rgba(0,229,255,0.3)}
+
+/* SECTIONS */
+.section{padding:120px 60px;position:relative}
+.section-dark{background:linear-gradient(180deg,#0a0a12 0%,#0e0a18 60%,#0a0a12 100%);color:var(--text);position:relative;overflow:hidden}
+.section-dark::before{content:'';position:absolute;top:-50%;right:-20%;width:600px;height:600px;background:radial-gradient(circle,rgba(177,74,255,0.16) 0%,transparent 70%);pointer-events:none}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;text-align:center;margin-bottom:15px;color:var(--ink);letter-spacing:-1px;line-height:1.2;position:relative;display:inline-block;width:100%}
+.section-dark .section-title{color:var(--neon-cyan-light);text-shadow:0 0 30px rgba(0,229,255,0.3)}
+.section-subtitle{text-align:center;color:var(--text-light);font-size:1.15rem;margin-bottom:70px;font-weight:300;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;letter-spacing:1px}
+.gold-line{width:100px;height:3px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple));margin:0 auto 25px;border-radius:2px;box-shadow:0 0 15px rgba(0,229,255,0.5)}
+
+/* ROOMS */
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:40px;max-width:1400px;margin:0 auto;position:relative;z-index:2}
+.room-card{background:rgba(18,18,30,0.9);border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 0 1px rgba(0,229,255,0.15);transition:all 0.5s ease;border:1px solid rgba(0,229,255,0.12);backdrop-filter:blur(10px)}
+.room-card:hover{transform:translateY(-14px);box-shadow:0 30px 70px rgba(177,74,255,0.25),0 0 25px rgba(0,229,255,0.2),0 0 0 1px rgba(0,229,255,0.4);border-color:rgba(0,229,255,0.4)}
+.room-img{height:280px;overflow:hidden;position:relative}
+.room-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.8s ease;filter:contrast(1.1) brightness(0.95)}
+.room-card:hover .room-img img{transform:scale(1.12)}
+.room-badge{position:absolute;top:18px;left:18px;background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff;padding:8px 20px;border-radius:30px;font-size:0.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:1px solid rgba(0,229,255,0.3);box-shadow:0 4px 15px rgba(177,74,255,0.5)}
+.room-price-tag{position:absolute;top:18px;right:18px;background:linear-gradient(135deg,#00b8cc,var(--neon-cyan));color:#04121a;padding:10px 22px;border-radius:30px;font-weight:800;font-size:1.05rem;box-shadow:0 4px 15px rgba(0,229,255,0.4);letter-spacing:1px}
+.room-info{padding:30px;background:linear-gradient(180deg,rgba(24,24,40,0.6),rgba(10,10,18,0.9))}
+.room-info h3{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:10px;color:var(--ink);letter-spacing:0.5px;font-style:italic}
+.room-features{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.room-feature{padding:5px 15px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.25);border-radius:20px;font-size:0.82rem;color:var(--text);letter-spacing:0.5px}
+.room-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:22px;border-top:1px solid rgba(0,229,255,0.15)}
+.room-price{font-size:1.9rem;font-weight:800;color:var(--neon-cyan-light);font-family:'Playfair Display',serif;letter-spacing:-1px}
+.room-price span{font-size:0.9rem;color:var(--text-light);font-weight:300;font-family:'Inter',sans-serif}
+.book-btn{padding:14px 32px;background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff;border:none;border-radius:50px;font-weight:700;cursor:pointer;transition:all 0.3s;font-size:0.9rem;letter-spacing:1.5px;text-transform:uppercase;border:1px solid rgba(0,229,255,0.3);box-shadow:0 0 15px rgba(177,74,255,0.4)}
+.book-btn:hover{background:linear-gradient(135deg,#00b8cc,var(--neon-cyan));color:#04121a;border-color:var(--neon-cyan);transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,229,255,0.5)}
+
+/* BOOKING FORM */
+.booking-form{max-width:750px;margin:0 auto;background:rgba(18,18,30,0.95);padding:60px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(177,74,255,0.25);backdrop-filter:blur(16px);border:1px solid rgba(0,229,255,0.12);position:relative;overflow:hidden}
+.booking-form::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 50% 0%,rgba(177,74,255,0.1) 0%,transparent 60%);pointer-events:none}
+.booking-form h2{font-family:'Playfair Display',serif;font-size:2.4rem;text-align:center;margin-bottom:35px;color:var(--neon-cyan-light);letter-spacing:-1px;font-style:italic}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.form-group{margin-bottom:25px}
+.form-group label{display:block;margin-bottom:10px;font-weight:600;font-size:0.9rem;color:var(--ink);letter-spacing:1px;text-transform:uppercase;font-size:0.8rem}
+.form-group input,.form-group select{width:100%;padding:16px 20px;border:2px solid rgba(0,229,255,0.18);border-radius:12px;font-size:1rem;transition:all 0.3s;font-family:inherit;background:rgba(10,10,18,0.7);color:var(--ink)}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--neon-purple);box-shadow:0 0 0 4px rgba(177,74,255,0.2);background:rgba(10,10,18,0.9)}
+.form-group input[readonly]{background:rgba(24,24,40,0.9);color:var(--neon-cyan-light);font-weight:700;border-color:rgba(0,229,255,0.35)}
+.submit-btn{width:100%;padding:22px;background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff;border:none;border-radius:50px;font-size:1.1rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:3px;transition:all 0.3s;margin-top:15px;border:1px solid rgba(0,229,255,0.25);box-shadow:0 10px 25px rgba(177,74,255,0.4)}
+.submit-btn:hover{transform:translateY(-3px);box-shadow:0 15px 35px rgba(177,74,255,0.6),0 0 20px rgba(0,229,255,0.3);border-color:var(--neon-cyan)}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+
+/* STATUS CHECK */
+.status-check{max-width:550px;margin:0 auto;background:rgba(18,18,30,0.95);padding:50px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(0,229,255,0.2);backdrop-filter:blur(10px);text-align:center;border:1px solid rgba(0,229,255,0.12)}
+.status-check h2{font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:25px;color:var(--neon-cyan-light);font-style:italic}
+.status-check input{width:100%;padding:16px 22px;border:2px solid rgba(0,229,255,0.2);border-radius:14px;font-size:1.05rem;margin-bottom:20px;background:rgba(10,10,18,0.8);color:var(--ink);transition:all 0.3s}
+.status-check input:focus{outline:none;border-color:var(--neon-purple);box-shadow:0 0 0 4px rgba(177,74,255,0.2)}
+.status-check button{width:100%;padding:18px;background:linear-gradient(135deg,#00b8cc,var(--neon-cyan));color:#04121a;border:none;border-radius:50px;font-weight:800;font-size:1.05rem;cursor:pointer;text-transform:uppercase;letter-spacing:2px;transition:all 0.3s;box-shadow:0 5px 20px rgba(0,229,255,0.35)}
+.status-check button:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,229,255,0.55)}
+.status-result{margin-top:30px;text-align:left}
+.status-card{background:rgba(10,10,18,0.9);padding:25px;border-radius:16px;margin-bottom:18px;border-left:4px solid var(--neon-purple);box-shadow:0 5px 20px rgba(0,0,0,0.4);border:1px solid rgba(0,229,255,0.08)}
+.status-card .bid{color:var(--neon-cyan-light);font-weight:700;font-size:1.1rem;margin-bottom:12px;font-family:'Playfair Display',serif;font-style:italic}
+.status-card .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.status-card .item{background:rgba(18,18,30,0.8);padding:12px;border-radius:10px;border:1px solid rgba(0,229,255,0.1)}
+.status-card .item .lbl{font-size:0.7rem;color:var(--text-light);text-transform:uppercase;letter-spacing:1.5px}
+.status-card .item .val{font-weight:600;color:var(--ink);margin-top:4px;font-size:0.95rem}
+.status-pill{padding:7px 16px;border-radius:20px;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;display:inline-block;border:1px solid rgba(255,255,255,0.1)}
+.status-pill.pending{background:rgba(251,191,36,0.12);color:#fbbf24;border-color:rgba(251,191,36,0.4)}
+.status-pill.confirmed{background:rgba(0,229,154,0.12);color:#00e59a;border-color:rgba(0,229,154,0.4)}
+.status-pill.checkedin{background:rgba(177,74,255,0.15);color:#c690ff;border-color:rgba(177,74,255,0.4)}
+.status-pill.completed{background:rgba(0,229,255,0.12);color:#7dfcff;border-color:rgba(0,229,255,0.4)}
+.status-pill.cancelled{background:rgba(255,77,106,0.12);color:#ff8098;border-color:rgba(255,77,106,0.4)}
+
+/* ADMIN OVERLAY */
+.admin-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(5,5,8,0.97);z-index:2000;overflow-y:auto;backdrop-filter:blur(30px)}
+.admin-overlay.active{display:block}
+.admin-close{position:fixed;top:25px;right:35px;background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff;border:none;width:52px;height:52px;border-radius:50%;font-size:1.5rem;cursor:pointer;z-index:2001;transition:all 0.3s;box-shadow:0 0 25px rgba(177,74,255,0.5);border:2px solid rgba(0,229,255,0.25)}
+.admin-close:hover{transform:rotate(90deg) scale(1.1);box-shadow:0 0 35px rgba(177,74,255,0.7)}
+.admin-login-box{max-width:480px;margin:120px auto;background:linear-gradient(180deg,#12121e,#0a0a12);padding:60px;border-radius:24px;border:1px solid rgba(0,229,255,0.2);box-shadow:0 30px 80px rgba(0,0,0,0.7),inset 0 0 60px rgba(177,74,255,0.08)}
+.admin-login-box h2{font-family:'Playfair Display',serif;color:var(--neon-cyan-light);text-align:center;font-size:2.4rem;margin-bottom:35px;font-style:italic;letter-spacing:-1px;text-shadow:0 0 20px rgba(0,229,255,0.35)}
+.admin-login-box input{width:100%;padding:16px;margin-bottom:22px;background:rgba(10,10,18,0.8);border:1px solid rgba(0,229,255,0.25);border-radius:12px;color:#fff;font-size:1rem;transition:all 0.3s;font-family:inherit}
+.admin-login-box input:focus{outline:none;border-color:var(--neon-purple);box-shadow:0 0 0 4px rgba(177,74,255,0.2)}
+.admin-login-box button{width:100%;padding:18px;background:linear-gradient(135deg,#00b8cc,var(--neon-cyan));color:#04121a;border:none;border-radius:50px;font-weight:800;font-size:1.05rem;cursor:pointer;text-transform:uppercase;letter-spacing:2px;transition:all 0.3s;border:1px solid rgba(0,229,255,0.3);box-shadow:0 5px 20px rgba(0,229,255,0.35)}
+.admin-login-box button:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,229,255,0.55)}
+.login-hint{text-align:center;color:var(--text-light);margin-top:20px;font-size:0.85rem;letter-spacing:1px;font-style:italic}
+.admin-dashboard{display:none;padding:120px 60px 60px;max-width:1400px;margin:0 auto}
+.admin-dashboard.active{display:block}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:50px;flex-wrap:wrap;gap:15px;background:rgba(18,18,30,0.9);padding:25px 35px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.4);border:1px solid rgba(0,229,255,0.12)}
+.admin-header h1{font-family:'Playfair Display',serif;color:var(--neon-cyan-light);font-size:2.4rem;letter-spacing:-1px;font-style:italic;text-shadow:0 0 30px rgba(0,229,255,0.25)}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;margin-bottom:50px}
+.admin-stat{background:linear-gradient(180deg,rgba(24,20,34,0.9),rgba(10,10,18,0.95));padding:35px;border-radius:16px;border:1px solid rgba(177,74,255,0.25);box-shadow:0 10px 30px rgba(0,0,0,0.4)}
+.admin-stat .num{font-size:3rem;font-weight:700;color:var(--neon-cyan-light);font-family:'Playfair Display',serif;letter-spacing:-2px}
+.admin-stat .lbl{color:var(--text-light);margin-top:10px;font-size:0.85rem;text-transform:uppercase;letter-spacing:2px}
+.booking-card-admin{background:linear-gradient(180deg,rgba(24,20,34,0.9),rgba(10,10,18,0.95));padding:35px;border-radius:16px;border:1px solid rgba(0,229,255,0.15);margin-bottom:22px;border-left:4px solid var(--neon-purple);box-shadow:0 5px 20px rgba(0,0,0,0.4)}
+.booking-card-admin .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:10px}
+.booking-card-admin .bid{color:var(--neon-cyan-light);font-weight:700;font-size:1.2rem;font-family:'Playfair Display',serif;font-style:italic}
+.booking-card-admin .details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.booking-card-admin .detail{background:rgba(10,10,18,0.7);padding:16px;border-radius:12px;border:1px solid rgba(0,229,255,0.08)}
+.booking-card-admin .detail .lbl{font-size:0.75rem;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.booking-card-admin .detail .val{color:var(--ink);font-weight:600;font-size:0.95rem}
+.admin-btns{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.admin-btn{padding:10px 24px;border:none;border-radius:30px;font-weight:700;cursor:pointer;font-size:0.85rem;transition:all 0.3s;border:1px solid rgba(255,255,255,0.1)}
+.admin-btn.confirm{background:linear-gradient(135deg,#00e59a,#00b87c);color:#04121a;border-color:rgba(255,255,255,0.2);box-shadow:0 4px 15px rgba(0,229,154,0.35)}
+.admin-btn.complete{background:linear-gradient(135deg,#00b8cc,var(--neon-cyan));color:#04121a;border-color:rgba(255,255,255,0.2);box-shadow:0 4px 15px rgba(0,229,255,0.35)}
+.admin-btn.cancel{background:linear-gradient(135deg,#ff4d6a,#e0334f);color:#fff;border-color:rgba(255,255,255,0.2);box-shadow:0 4px 15px rgba(255,77,106,0.35)}
+.admin-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(0,0,0,0.4)}
+
+/* ADMIN TABS */
+.admin-tabs{display:flex;gap:12px;margin-bottom:35px;flex-wrap:wrap}
+.admin-tab{padding:14px 30px;background:rgba(18,18,30,0.7);border:1px solid rgba(0,229,255,0.2);color:var(--text-light);border-radius:30px;cursor:pointer;font-weight:600;transition:all 0.3s;letter-spacing:1px}
+.admin-tab.active{background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff;border-color:var(--neon-cyan);box-shadow:0 5px 20px rgba(177,74,255,0.4)}
+.admin-section{display:none}
+.admin-section.active{display:block}
+
+/* QR UPLOAD */
+.qr-upload-box{background:linear-gradient(180deg,#12121e,#0a0a12);padding:50px;border-radius:24px;border:1px solid rgba(0,229,255,0.2);text-align:center;max-width:550px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,0.6),inset 0 0 60px rgba(177,74,255,0.08)}
+.qr-upload-box h3{color:var(--neon-cyan-light);font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:20px;font-style:italic;letter-spacing:-1px}
+.qr-upload-box img{max-width:250px;border-radius:16px;margin:25px 0;border:2px solid rgba(0,229,255,0.3);box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+.qr-upload-box input[type="file"]{display:none}
+.qr-upload-label{display:inline-block;padding:16px 35px;background:linear-gradient(135deg,var(--neon-purple-deep),var(--neon-purple));color:#fff;border-radius:50px;cursor:pointer;font-weight:800;margin:15px 0;transition:all 0.3s;letter-spacing:2px;border:1px solid rgba(0,229,255,0.3);box-shadow:0 5px 20px rgba(177,74,255,0.4)}
+.qr-upload-label:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(177,74,255,0.6)}
+
+/* FOOTER */
+.footer{background:linear-gradient(180deg,#050508,#0a0a12);color:var(--text-light);text-align:center;padding:50px 20px;border-top:1px solid rgba(0,229,255,0.2);position:relative}
+.footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:3px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple));border-radius:2px;box-shadow:0 0 15px rgba(0,229,255,0.5)}
+.footer .brand{font-family:'Playfair Display',serif;color:var(--neon-cyan-light);font-size:1.8rem;margin-bottom:15px;letter-spacing:3px;text-transform:uppercase;font-style:italic;text-shadow:0 0 20px rgba(0,229,255,0.3)}
+
+/* QR DISPLAY GROUP */
+#qrDisplayGroup{background:linear-gradient(135deg,rgba(24,24,40,0.9),rgba(10,10,18,0.95));border:2px solid rgba(0,229,255,0.3);border-radius:16px;padding:30px;text-align:center;margin-top:10px;box-shadow:0 10px 30px rgba(0,0,0,0.4);backdrop-filter:blur(10px)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 30px rgba(0,229,255,0.4)}50%{text-shadow:0 0 60px rgba(177,74,255,0.55),0 0 30px rgba(0,229,255,0.5)}}
+.hero-content h1{animation:glowPulse 5s ease-in-out infinite}
+
+/* MEDIA */
+.guest-block{background:rgba(255,255,255,0.03);padding:25px;border-radius:16px;margin-bottom:20px;border:1px solid rgba(0,229,255,0.15);position:relative;overflow:hidden}
+.guest-block::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple))}
+.guest-block h4{font-family:'Playfair Display',serif;color:var(--neon-cyan-light);margin-bottom:15px;font-style:italic;font-size:1.2rem;letter-spacing:-0.5px}
+.guest-block .form-row{margin-bottom:15px}
+.guest-block input{background:rgba(10,10,18,0.8)!important;border-color:rgba(0,229,255,0.2)!important}
+.guest-block input:focus{border-color:var(--neon-purple)!important;box-shadow:0 0 0 4px rgba(177,74,255,0.2)!important}
+.guest-block img{max-width:200px;border-radius:12px;margin-top:10px;border:2px solid rgba(0,229,255,0.3);box-shadow:0 5px 20px rgba(0,0,0,0.4)}
+#gRoomSelect{cursor:pointer;background:rgba(10,10,18,0.7);color:var(--ink);border:2px solid rgba(0,229,255,0.2);font-family:inherit}
+#primaryAadharPreview img,#guestDetailsContainer img{transition:all 0.3s}
+.upload-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(0,229,255,0.3);border-top-color:var(--neon-cyan);border-radius:50%;animation:spin 0.8s linear infinite;margin-left:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.db-badge{font-weight:700;font-size:0.85rem;letter-spacing:0.5px;padding:8px 18px;border-radius:20px;background:rgba(24,24,40,0.8);border:1px solid rgba(0,229,255,0.25)}
+
+@media(max-width:768px){
+.nav{padding:15px 25px}.nav-links{gap:15px}.nav-links a:not(.nav-admin-btn){display:none}
+.hero-content h1{font-size:2.8rem}.section{padding:70px 25px}.section-title{font-size:2rem}
+.form-row{grid-template-columns:1fr}.booking-form{padding:35px 25px}
+.admin-dashboard{padding:100px 25px 40px}.rooms-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">SHRI SHYAM HOTEL</div>
+  <div class="nav-links">
+    <a href="#rooms">Rooms</a>
+    <a href="#booking">Book</a>
+    <a href="#status">Check Status</a>
+    <a href="#support">Booking Support</a>
+    <button class="nav-admin-btn" onclick="showAdmin()">Admin</button>
+  </div>
+</nav>
+
+<section class="hero" id="heroSection">
+  <div class="hero-content">
+    <h1>Experience <span>Luxury</span><br>Like Never Before</h1>
+    <p>Bijaynagar</p>
+
+    <p class="location">Near Railway Station, Mahaveer Colony Gate 1 | +918003889312</p>
+    <div class="hero-btns">
+      <a href="#booking" class="btn-primary">Book Now</a>
+      <a href="#rooms" class="btn-outline">View Rooms</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rooms">
+  <div class="gold-line"></div>
+  <h2 class="section-title">Our Premium Rooms</h2>
+  <p class="section-subtitle">Choose from our AC and Non-AC rooms with modern amenities</p>
+  <div class="rooms-grid" id="roomsGrid"></div>
+</section>
+
+<section class="section section-dark" id="booking">
+  <div class="gold-line"></div>
+  <h2 class="section-title">Reserve Your Stay</h2>
+  <p class="section-subtitle">Fill in your details and make a payment to confirm your booking</p>
+  <div class="booking-form">
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="gName"></div>
+      <div class="form-group"><label>Phone *</label><input type="tel" id="gPhone" placeholder="10-digit"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="gEmail"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Aadhar *</label><input type="text" id="gAadhar"></div>
+      <div class="form-group"><label>Guests *</label><select id="gGuests" onchange="updateGuests()"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+</div>
+    <div class="form-row">
+      <div class="form-group"><label>Aadhar / ID Upload</label><input type="file" id="gAadharFile" accept="image/*" onchange="handleAadharUpload(this,'primary')"></div>
+    </div>
+    <div id="primaryAadharPreview" style="margin-bottom:15px;"></div>
+    <div id="guestDetailsContainer" style="margin-top:10px;"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Check-in *</label><input type="date" id="gCheckin"></div>
+      <div class="form-group"><label>Check-out *</label><input type="date" id="gCheckout"></div>
+    </div>
+    <div class="form-group"><label>Room *</label><select id="gRoomSelect" onchange="onRoomSelect(this)"><option value="">Select Room</option></select></div>
+    <div class="form-group"><label>Total Amount</label><input type="text" id="gAmount" readonly></div>
+    <div class="form-group" id="qrDisplayGroup" style="display:none;text-align:center">
+      <label style="color:var(--neon-cyan-light);font-weight:700;font-size:1.1rem;margin-bottom:15px;display:block;font-family:'Playfair Display',serif;font-style:italic">Scan & Pay - UPI / QR Code</label>
+      <img id="userQRImage" src="" alt="Payment QR" style="max-width:280px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.15);border:2px solid rgba(0,229,255,0.3)">
+      <p style="color:var(--text-light);margin-top:12px;font-size:0.9rem">Scan this QR code to make payment, then enter Transaction ID below</p>
+    </div>
+    <div class="form-group"><label>Transaction ID *</label><input type="text" id="gTxn" placeholder="After payment"></div>
+    <button class="submit-btn" id="submitBookingBtn" onclick="submit()">Confirm Booking</button>
+  </div>
+</section>
+
+<section class="section" id="status">
+  <div class="gold-line"></div>
+  <h2 class="section-title">Check Your Booking Status</h2>
+  <p class="section-subtitle">Enter your phone number to check your booking status</p>
+  <div class="status-check">
+    <h2>Track Booking</h2>
+    <input type="tel" id="statusPhone" placeholder="Enter your phone number">
+    <button onclick="checkBookingStatus()">Check Status</button>
+    <div id="statusResult" class="status-result"></div>
+  </div>
+</section>
+
+<section class="section section-dark" id="support">
+  <div class="gold-line"></div>
+  <h2 class="section-title">Booking Confirmation & Support</h2>
+  <p class="section-subtitle">Need help with your stay? Reach out — admin updates this instantly</p>
+  <div class="support-card" style="max-width:650px;margin:0 auto;background:rgba(18,18,30,0.9);padding:55px;border-radius:24px;border:1px solid rgba(0,229,255,0.2);text-align:center;box-shadow:0 25px 70px rgba(0,229,255,0.15);position:relative;overflow:hidden">
+    <div style="position:absolute;top:-40%;left:-20%;width:70%;height:70%;background:radial-gradient(circle,rgba(177,74,255,0.15) 0%,transparent 70%);pointer-events:none"></div>
+    <h3 style="font-family:'Playfair Display',serif;color:var(--neon-cyan-light);font-size:2.2rem;margin-bottom:15px;font-style:italic;position:relative;letter-spacing:-1px">Support Helpline</h3>
+    <div id="supportNumber" style="font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--ink);margin-bottom:30px;letter-spacing:3px;position:relative">+918003889312</div>
+    <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;position:relative">
+      <a href="https://wa.me/918003889312" target="_blank" class="btn-primary">WhatsApp</a>
+      <a href="tel:+918003889312" class="btn-outline" style="color:var(--ink);border-color:var(--neon-cyan-light)">Call Now</a>
+    </div>
+    <p style="color:var(--text-light);margin-top:20px;font-size:0.85rem;letter-spacing:1px;font-family:'Cormorant Garamond',serif;font-style:italic;position:relative">This number is managed by admin via dashboard — updates live</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="brand">SHRI SHYAM HOTEL</div>
+  <p>Bijaynagar, Beawar, Rajasthan | Phone: +918003889312</p>
+</footer>
+
+<script>
+// ================= FIREBASE INIT =================
+const firebaseConfig = {
+  apiKey: "AIzaSyAffCI_vQ89y9Tidvvej0xdFqHMAau_LW0",
+  authDomain: "shrishyam-8cc4c.firebaseapp.com",
+  projectId: "shrishyam-8cc4c",
+  storageBucket: "shrishyam-8cc4c.firebasestorage.app",
+  messagingSenderId: "333254587620",
+  appId: "1:333254587620:web:b8cca4163b6865bb6768f1",
+  measurementId: "G-E0ZCVRTMGR"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+try{ firebase.analytics(); }catch(e){}
+
+let _dbLive = false;
+db.collection('_healthcheck').doc('ping').set({t: Date.now()})
+  .then(()=>{ _dbLive = true; updateDbStatusUI(true); })
+  .catch((err)=>{ _dbLive = false; updateDbStatusUI(false); console.error('Firestore connection failed:', err); });
+
+function updateDbStatusUI(isLive){
+  const el = document.getElementById('dbStatusBadge');
+  if(!el) return;
+  el.textContent = isLive ? '🟢 Database Live' : '🔴 Database Offline';
+  el.style.color = isLive ? '#00e59a' : '#ff4d6a';
+  el.style.borderColor = isLive ? 'rgba(63,143,95,0.4)' : 'rgba(198,91,74,0.4)';
+}
+</script>
+
+<!-- ADMIN OVERLAY -->
+<div class="admin-overlay" id="adminOverlay">
+  <button class="admin-close" onclick="hideAdmin()">✕</button>
+  <div class="admin-login-box" id="adminLogin">
+    <h2>Admin Access</h2>
+    <input type="text" id="adminUser" placeholder="Username">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button onclick="doAdminLogin()">Login</button>
+    <p class="login-hint">Secure Admin Panel</p>
+  </div>
+  <div class="admin-dashboard" id="adminDash">
+    <div class="admin-header">
+      <h1>Admin Dashboard</h1>
+      <div style="display:flex;align-items:center;gap:20px">
+        <span id="dbStatusBadge" class="db-badge">⏳ Checking Database...</span>
+        <button onclick="adminLogout()" style="padding:12px 28px;background:var(--accent);color:white;border:none;border-radius:30px;font-weight:700;cursor:pointer;font-size:0.9rem;letter-spacing:1px">🚪 Logout</button>
+      </div>
+    </div>
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="num" id="aTotal">0</div><div class="lbl">Total Bookings</div></div>
+      <div class="admin-stat"><div class="num" id="aPend">0</div><div class="lbl">Pending</div></div>
+      <div class="admin-stat"><div class="num" id="aConf">0</div><div class="lbl">Confirmed</div></div>
+      <div class="admin-stat"><div class="num" id="aRev">0</div><div class="lbl">Revenue</div></div>
+    </div>
+    <div class="admin-tabs">
+      <div class="admin-tab active" onclick="switchTab('bookings',this)">Bookings</div>
+      <div class="admin-tab" onclick="switchTab('rooms',this)">Room Images</div>
+      <div class="admin-tab" onclick="switchTab('hotel',this)">Hotel Image</div>
+      <div class="admin-tab" onclick="switchTab('qr',this)">Payment QR</div>
+      <div class="admin-tab" onclick="switchTab('support',this)">Support</div>
+    </div>
+    <div class="admin-section active" id="sec-bookings">
+      <h2 style="color:var(--neon-cyan-light);font-family:'Playfair Display',serif;margin-bottom:25px">All Bookings</h2>
+      <div id="adminBookings"></div>
+    </div>
+    <div class="admin-section" id="sec-rooms">
+      <h2 style="color:var(--neon-cyan-light);font-family:'Playfair Display',serif;margin-bottom:25px">Manage Room Images</h2>
+      <p style="color:var(--text-light);margin-bottom:30px">Upload or delete room photos. Changes will reflect on website immediately for everyone (stored in Firebase, not just this device).</p>
+      <div id="adminRoomsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:25px"></div>
+    </div>
+    <div class="admin-section" id="sec-hotel">
+      <div class="qr-upload-box">
+        <h3>Hotel Hero Image</h3>
+        <p style="color:var(--text-light);margin-bottom:20px">Upload the main hotel image that appears on the homepage hero section.</p>
+        <div id="currentHotelImg"></div>
+        <label class="qr-upload-label" for="hotelImgUpload">Choose Hotel Image</label>
+        <input type="file" id="hotelImgUpload" accept="image/*" onchange="uploadHotelImage(event)">
+        <br>
+        <button class="admin-btn confirm" onclick="resetHotelImage()" style="margin-top:15px">Reset to Default</button>
+      </div>
+    </div>
+    <div class="admin-section" id="sec-qr">
+      <div class="qr-upload-box">
+        <h3>Payment QR Code</h3>
+        <p style="color:var(--text-light);margin-bottom:20px">Upload your UPI/Payment QR code here. Users will see this when booking.</p>
+        <div id="currentQR"></div>
+        <label class="qr-upload-label" for="qrUpload">Choose QR Image</label>
+        <input type="file" id="qrUpload" accept="image/*" onchange="uploadQR(event)">
+        <br>
+        <button class="admin-btn confirm" onclick="clearQR()" style="margin-top:15px">Clear QR</button>
+      </div>
+    </div>
+    <div class="admin-section" id="sec-support">
+      <h2 style="color:var(--neon-cyan-light);font-family:'Playfair Display',serif;margin-bottom:25px;font-style:italic">Update Support Number</h2>
+      <p style="color:var(--text-light);margin-bottom:30px">This number appears on homepage for booking confirmation. Change anytime.</p>
+      <div style="max-width:550px;background:rgba(18,18,30,0.9);padding:35px;border-radius:16px;border:1px solid rgba(0,229,255,0.2);box-shadow:0 10px 30px rgba(0,229,255,0.1)">
+        <label style="color:var(--ink);font-weight:600;margin-bottom:12px;display:block;letter-spacing:1px;text-transform:uppercase;font-size:0.85rem">Admin / Support Phone</label>
+        <input type="text" id="supportInput" placeholder="+91..." style="width:100%;padding:16px;border:1px solid rgba(0,229,255,0.25);border-radius:12px;background:rgba(10,10,18,0.8);color:var(--text);font-size:1.1rem;margin-bottom:18px;transition:all 0.3s;font-family:inherit" onfocus="this.style.borderColor='var(--neon-cyan-light)'" onblur="this.style.borderColor='rgba(0,229,255,0.25)'">
+        <button onclick="saveSupport()" style="padding:16px 40px;background:linear-gradient(135deg,var(--neon-cyan-light),var(--neon-cyan));color:#fff;border:none;border-radius:50px;font-weight:800;cursor:pointer;letter-spacing:2px;font-size:1rem;text-transform:uppercase;box-shadow:0 5px 20px rgba(0,229,255,0.3);transition:all 0.3s">Save Number</button>
+        <p style="color:var(--text-light);margin-top:18px;font-size:0.9rem">Current active: <span id="supportCurrent" style="color:var(--neon-cyan-light);font-weight:700;font-family:'Playfair Display',serif">+918003889312</span></p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// SECURED CREDENTIALS (Base64 Encoded)
+const _ADMIN_USER = atob('QURNSU4=');
+const _ADMIN_PASS = atob('U0hZQU1AMTQz');
+
+const rooms = [
+  {id:'r1',name:'AC Room 1',type:'AC',price:1500,features:['AC','TV','WiFi','Bath','Service'],img:'img/ac1.jpg'},
+  {id:'r2',name:'AC Room 2',type:'AC',price:1500,features:['AC','TV','WiFi','Bath','Balcony'],img:'img/ac2.jpg'},
+  {id:'r3',name:'AC Room 3',type:'AC',price:1500,features:['AC','TV','WiFi','Premium','Mini Bar'],img:'img/ac3.jpg'},
+  {id:'r4',name:'Non-AC Room 4',type:'Non-AC',price:999,features:['Fan','TV','WiFi','Bath'],img:'img/nonac1.jpg'},
+  {id:'r5',name:'Non-AC Room 5',type:'Non-AC',price:999,features:['Fan','TV','WiFi','Bath'],img:'img/nonac2.jpg'}
+];
+
+let selectedRoom = null;
+let allBookings = [];      // live synced from Firestore
+let siteSettings = {};     // live synced from Firestore (settings/site)
+const SETTINGS_DOC = db.collection('settings').doc('site');
+
+// ================= LIVE SYNC: SETTINGS (hotel image, qr, room images, support number) =================
+SETTINGS_DOC.onSnapshot((doc) => {
+  siteSettings = doc.exists ? (doc.data() || {}) : {};
+  renderRooms();
+  applyHotelImage();
+  loadHotelImage();
+  loadCurrentQR();
+  loadUserQR();
+  loadSupport();
+  if(document.getElementById('sec-rooms') && document.getElementById('sec-rooms').classList.contains('active')){
+    loadAdminRooms();
+  }
+}, (err) => {
+  console.error('Settings sync error:', err);
+});
+
+// ================= LIVE SYNC: BOOKINGS =================
+db.collection('bookings').orderBy('date','desc').onSnapshot((snap) => {
+  allBookings = [];
+  snap.forEach(d => allBookings.push({ _docId: d.id, ...d.data() }));
+  renderRooms();
+  loadAdminBookings();
+}, (err) => {
+  console.error('Bookings sync error:', err);
+  const list = document.getElementById('adminBookings');
+  if(list) list.innerHTML = '<p style="text-align:center;color:#ff4d6a;padding:40px">⚠️ Could not load bookings from database. Check Firestore rules / connection.</p>';
+});
+
+function renderRooms(){
+  const grid = document.getElementById('roomsGrid');
+  if(!grid) return;
+  const customImages = (siteSettings.roomImages) || {};
+
+  // Find which rooms have active bookings
+  const bookedRooms = new Set();
+  allBookings.forEach(b => {
+    if(b.status !== 'cancelled' && b.status !== 'completed'){
+      const roomMatch = rooms.find(r => r.name === b.room);
+      if(roomMatch) bookedRooms.add(roomMatch.id);
+    }
+  });
+
+  grid.innerHTML = rooms.map(r => {
+    const isBooked = bookedRooms.has(r.id);
+    const displayImg = customImages[r.id] || r.img;
+    return `
+      <div class="room-card" style="${isBooked?'opacity:0.7;':''}">
+        <div class="room-img">
+          <img src="${displayImg}" alt="${r.name}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22260%22><rect fill=%22%23181828%22 width=%22400%22 height=%22260%22/><text fill=%22%2300e5ff%22 font-size=%2220%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22>${r.name}</text></svg>'">
+          <div class="room-badge">${r.type}</div>
+          <div class="room-price-tag">₹${r.price}/night</div>
+          ${isBooked?'<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(198,91,74,0.95);color:white;padding:12px 28px;border-radius:30px;font-weight:700;font-size:1.1rem;letter-spacing:1px;z-index:10">BOOKED</div>':''}
+        </div>
+        <div class="room-info">
+          <h3>${r.name}</h3>
+          <div class="room-features">${r.features.map(f=>`<span class="room-feature">${f}</span>`).join('')}</div>
+          <div class="room-bottom">
+            <div class="room-price">${r.price} <span>/night</span></div>
+            ${isBooked?'<button class="book-btn" style="background:#c65b4a;color:white;cursor:not-allowed" disabled>Not Available</button>':'<button class="book-btn" onclick="bookRoom(\''+r.id+'\')">Book Now</button>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function bookRoom(id){
+  selectedRoom = rooms.find(r => r.id === id);
+  syncRoomSelect();
+  document.getElementById('booking').scrollIntoView({behavior:'smooth'});
+  calc();
+  loadUserQR();
+}
+
+function calc(){
+  const ci = document.getElementById('gCheckin').value;
+  const co = document.getElementById('gCheckout').value;
+  if(!ci || !co || !selectedRoom){document.getElementById('gAmount').value='';hideUserQR();return}
+  const n = Math.ceil((new Date(co) - new Date(ci)) / 86400000);
+  if(n<=0){alert('Check-out must be after check-in');return}
+  document.getElementById('gAmount').value = '₹' + (n * selectedRoom.price) + ' (' + n + ' nights)';
+  loadUserQR();
+}
+
+function loadUserQR(){
+  const group = document.getElementById('qrDisplayGroup');
+  const img = document.getElementById('userQRImage');
+  if(!group || !img) return;
+  const qr = siteSettings.qrImageUrl;
+  if(qr && selectedRoom){
+    img.src = qr;
+    group.style.display = 'block';
+  } else {
+    group.style.display = 'none';
+  }
+}
+
+function hideUserQR(){
+  document.getElementById('qrDisplayGroup').style.display = 'none';
+}
+
+document.getElementById('gCheckin').onchange = calc;
+document.getElementById('gCheckout').onchange = calc;
+
+// ================= IMAGE COMPRESSION HELPER (no paid Storage needed) =================
+// Compresses any uploaded image in the browser and returns a small base64 string
+// that gets saved directly inside the Firestore document/collection (100% free).
+function compressImageToBase64(file, maxDim, quality){
+  maxDim = maxDim || 700;
+  quality = quality || 0.6;
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if(w > h){ if(w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; } }
+        else { if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; } }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Could not read image'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function submit(){
+  const name=document.getElementById('gName').value.trim();
+  const phone=document.getElementById('gPhone').value.trim();
+  const aadhar=document.getElementById('gAadhar').value.trim();
+  const ci=document.getElementById('gCheckin').value;
+  const co=document.getElementById('gCheckout').value;
+  const txn=document.getElementById('gTxn').value.trim();
+
+  if(!name||!phone||!ci||!co||!txn||!selectedRoom){alert('Fill all required fields (Name, Phone, Room, Dates, Transaction ID)');return}
+
+  const n = Math.ceil((new Date(co) - new Date(ci)) / 86400000);
+  const amount = n * selectedRoom.price;
+  const bid = 'SSH' + Date.now().toString(36).toUpperCase();
+
+  // Collect extra guests
+  const guestsCount = parseInt(document.getElementById('gGuests').value) || 1;
+  const extraGuestsMeta = [];
+  for(let i=2; i<=guestsCount; i++){
+    const elName = document.getElementById('addName_'+i); const gNameV = elName ? elName.value.trim() : '';
+    const elPhone = document.getElementById('addPhone_'+i); const gPhoneV = elPhone ? elPhone.value.trim() : '';
+    const elAadhar = document.getElementById('addAadhar_'+i); const gAadharV = elAadhar ? elAadhar.value.trim() : '';
+    const gFile = (window.aadharFiles && window.aadharFiles[i]) ? window.aadharFiles[i] : null;
+    extraGuestsMeta.push({idx:i, name:gNameV||'', phone:gPhoneV||'', aadhar:gAadharV||'', file:gFile});
+  }
+  const primaryFile = (window.aadharFiles && window.aadharFiles['primary']) ? window.aadharFiles['primary'] : null;
+
+  const submitBtn = document.getElementById('submitBookingBtn');
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = 'Submitting... <span class="upload-spinner"></span>';
+
+  const baseBooking = {
+    id:bid, name, phone, aadhar, room:selectedRoom.name, price:amount,
+    checkin:ci, checkout:co, txn, status:'pending', date:new Date().toISOString(),
+    guests:guestsCount,
+    extraGuests: extraGuestsMeta.map(g=>({name:g.name, phone:g.phone, aadhar:g.aadhar})),
+    primaryAadharUrl: null
+  };
+
+  // 1) Compress any uploaded Aadhar images (kept small so Firestore document stays under its size limit)
+  const compressPromises = [];
+  let primaryCompressed = null;
+  if(primaryFile){
+    compressPromises.push(
+      compressImageToBase64(primaryFile, 500, 0.5).then(b64 => { primaryCompressed = b64; })
+        .catch(e => console.error('Primary aadhar compress failed:', e))
+    );
+  }
+  const guestCompressed = {};
+  extraGuestsMeta.forEach(g => {
+    if(g.file){
+      compressPromises.push(
+        compressImageToBase64(g.file, 500, 0.5).then(b64 => { guestCompressed[g.idx] = b64; })
+          .catch(e => console.error('Guest aadhar compress failed:', e))
+      );
+    }
+  });
+
+  // 2) Once compressed, save everything directly into one Firestore document (free, no Storage needed)
+  Promise.all(compressPromises).then(() => {
+    baseBooking.primaryAadharUrl = primaryCompressed;
+    baseBooking.extraGuests = extraGuestsMeta.map(g => ({
+      name: g.name, phone: g.phone, aadhar: g.aadhar,
+      aadharUrl: guestCompressed[g.idx] || null
+    }));
+    return db.collection('bookings').add(baseBooking);
+  }).then(() => {
+    alert('BOOKING CONFIRMED!\n\nBooking ID: ' + bid + '\nRoom: ' + selectedRoom.name + '\nAmount: ₹' + amount + '\n\nAdmin will verify your payment.\nUse your phone number to check status.');
+
+    ['gName','gPhone','gEmail','gAadhar','gCheckin','gCheckout','gTxn'].forEach(id => {const el=document.getElementById(id); if(el) el.value='';});
+    document.getElementById('gGuests').value='1';
+    document.getElementById('gRoomSelect').value='';
+    document.getElementById('gAmount').value='';
+    document.getElementById('primaryAadharPreview').innerHTML='';
+    const fileIn = document.getElementById('gAadharFile'); if(fileIn) fileIn.value='';
+    window.aadharFiles = {};
+    updateGuests();
+    selectedRoom = null;
+    hideUserQR();
+  }).catch((err) => {
+    console.error('Booking save failed:', err);
+    alert('❌ Booking could not be saved. Database might be offline, rules are blocking write, or an uploaded photo was too large.\n\nError: ' + (err && err.message ? err.message : err));
+  }).finally(() => {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Confirm Booking';
+  });
+}
+
+// STATUS CHECK
+function checkBookingStatus(){
+  const phone = document.getElementById('statusPhone').value.trim();
+  if(!phone){alert('Enter phone number');return}
+
+  const myBks = allBookings.filter(b => b.phone === phone);
+  const result = document.getElementById('statusResult');
+
+  if(myBks.length === 0){
+    result.innerHTML = '<p style="text-align:center;color:var(--text-light);padding:30px">No bookings found for this phone number</p>';
+    return;
+  }
+
+  result.innerHTML = myBks.map(b => `
+    <div class="status-card">
+      <div class="bid">${b.id} <span class="status-pill ${b.status}" style="float:right">${b.status}</span></div>
+      <div class="info">
+        <div class="item"><div class="lbl">Room</div><div class="val">${b.room}</div></div>
+        <div class="item"><div class="lbl">Check-in</div><div class="val">${b.checkin}</div></div>
+        <div class="item"><div class="lbl">Check-out</div><div class="val">${b.checkout}</div></div>
+        <div class="item"><div class="lbl">Amount</div><div class="val" style="color:var(--neon-cyan-light)">₹${b.price}</div></div>
+        <div class="item"><div class="lbl">Transaction</div><div class="val">${b.txn}</div></div>
+        <div class="item"><div class="lbl">Status</div><div class="val">${b.status==='pending'?'⏳ Awaiting Admin Confirmation':b.status==='confirmed'?'✅ Booking Confirmed':b.status==='checkedin'?' Guest Checked In':b.status==='completed'?'✅ Stay Completed':'❌ Cancelled'}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ADMIN
+function showAdmin(){document.getElementById('adminOverlay').classList.add('active')}
+function hideAdmin(){document.getElementById('adminOverlay').classList.remove('active')}
+function adminLogout(){sessionStorage.removeItem('admin_logged');location.reload()}
+
+function doAdminLogin(){
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  if(u === _ADMIN_USER && p === _ADMIN_PASS){
+    sessionStorage.setItem('admin_logged','true');
+    document.getElementById('adminLogin').style.display = 'none';
+    document.getElementById('adminDash').classList.add('active');
+    updateDbStatusUI(_dbLive);
+    loadAdminBookings();
+    loadCurrentQR();
+    loadHotelImage();
+    loadSupport();
+  } else { alert('Invalid credentials!'); }
+}
+
+function switchTab(tab, el){
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sec-'+tab).classList.add('active');
+  if(tab==='rooms') loadAdminRooms();
+  if(tab==='hotel') loadHotelImage();
+  if(tab==='support'){loadSupport();}
+}
+
+// ================= HOTEL IMAGE MANAGEMENT (compressed + saved directly in Firestore, no paid Storage) =================
+function loadHotelImage(){
+  const div = document.getElementById('currentHotelImg');
+  if(!div) return;
+  const customImg = siteSettings.hotelImageUrl;
+  if(customImg){
+    div.innerHTML = `<img src="${customImg}" alt="Hotel Image" style="max-width:400px;border-radius:12px;margin:20px 0;border:2px solid rgba(0,229,255,0.35)"><br><p style="color:#00e59a;margin-top:10px">✓ Custom hotel image active (live for all visitors)</p>`;
+  } else {
+    div.innerHTML = '<p style="color:var(--text-light);padding:20px">No custom hotel image uploaded yet (using default)</p>';
+  }
+}
+
+function applyHotelImage(){
+  const hero = document.getElementById('heroSection');
+  if(!hero) return;
+  const customImg = siteSettings.hotelImageUrl;
+  if(customImg){
+    hero.style.backgroundImage = `linear-gradient(rgba(5,5,8,0.75),rgba(10,10,18,0.9)),url('${customImg}')`;
+  } else {
+    hero.style.backgroundImage = "linear-gradient(rgba(5,5,8,0.75),rgba(10,10,18,0.9)),url('img/hotel.jpg')";
+  }
+}
+
+function uploadHotelImage(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const div = document.getElementById('currentHotelImg');
+  div.innerHTML = 'Compressing & saving... <span class="upload-spinner"></span>';
+  compressImageToBase64(file, 1400, 0.65)
+    .then(b64 => SETTINGS_DOC.set({ hotelImageUrl: b64 }, { merge: true }))
+    .then(() => alert('Hotel image uploaded successfully!'))
+    .catch(err => { console.error(err); alert('❌ Upload failed: ' + err.message); loadHotelImage(); });
+}
+
+function resetHotelImage(){
+  if(!confirm('Reset to default hotel image?')) return;
+  SETTINGS_DOC.set({ hotelImageUrl: firebase.firestore.FieldValue.delete() }, { merge: true })
+    .then(() => alert('Hotel image reset to default!'))
+    .catch(err => { console.error(err); alert('❌ Reset failed: ' + err.message); });
+}
+
+function loadAdminBookings(){
+  const bks = allBookings;
+  document.getElementById('aTotal').textContent = bks.length;
+  document.getElementById('aPend').textContent = bks.filter(b=>b.status==='pending').length;
+  document.getElementById('aConf').textContent = bks.filter(b=>b.status==='confirmed').length;
+  let rev=0; bks.forEach(b=>{if(b.status==='confirmed'||b.status==='completed')rev+=b.price});
+  document.getElementById('aRev').textContent = '₹'+rev;
+
+  const list = document.getElementById('adminBookings');
+  if(!list) return;
+  if(bks.length===0){list.innerHTML='<p style="text-align:center;color:var(--text-light);padding:40px">No bookings yet</p>';return}
+
+  list.innerHTML = bks.map(b => `
+    <div class="booking-card-admin">
+      <div class="head">
+        <span class="bid">${b.id}</span>
+        <span class="status-pill ${b.status}">${b.status}</span>
+      </div>
+      <div class="details">
+        <div class="detail"><div class="lbl">Guest</div><div class="val">${b.name}</div></div>
+        <div class="detail"><div class="lbl">Phone</div><div class="val">${b.phone}</div></div>
+        <div class="detail"><div class="lbl">Aadhar</div><div class="val">${b.aadhar}</div></div>
+        <div class="detail"><div class="lbl">Room</div><div class="val">${b.room}</div></div>
+        <div class="detail"><div class="lbl">Check-in</div><div class="val">${b.checkin}</div></div>
+        <div class="detail"><div class="lbl">Check-out</div><div class="val">${b.checkout}</div></div>
+        <div class="detail"><div class="lbl">Transaction</div><div class="val">${b.txn}</div></div>
+        <div class="detail"><div class="lbl">Amount</div><div class="val" style="color:var(--neon-cyan-light);font-size:1.1rem">₹${b.price}</div></div>
+        ${b.primaryAadharUrl?`<div class="detail"><div class="lbl">Aadhar ID</div><div class="val"><a href="${b.primaryAadharUrl}" target="_blank" style="color:var(--neon-cyan-light)">View Uploaded ID</a></div></div>`:''}
+      </div>
+      <div class="admin-btns">
+        ${b.status==='pending'?`<button class="admin-btn confirm" onclick="updateStatus('${b._docId}','confirmed')">Confirm Booking</button>`:''}
+        ${b.status==='confirmed'?`<button class="admin-btn" style="background:#7c3aed;color:white" onclick="checkIn('${b._docId}')">Check In</button>`:''}
+        ${b.status==='checkedin'?`<button class="admin-btn complete" onclick="checkOut('${b._docId}')">Check Out</button>`:''}
+        ${b.status!=='cancelled'&&b.status!=='completed'?`<button class="admin-btn cancel" onclick="updateStatus('${b._docId}','cancelled')">Cancel</button>`:''}
+        <button class="admin-btn" style="background:#6b7280;color:white" onclick="deleteBooking('${b._docId}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateStatus(docId, status){
+  db.collection('bookings').doc(docId).update({ status }).catch(err => {
+    console.error(err); alert('❌ Could not update status: ' + err.message);
+  });
+}
+
+function checkIn(docId){
+  if(!confirm('Check in this guest?')) return;
+  updateStatus(docId, 'checkedin');
+}
+
+function checkOut(docId){
+  if(!confirm('Check out this guest? Room will become available.')) return;
+  updateStatus(docId, 'completed');
+}
+
+function deleteBooking(docId){
+  if(!confirm('Permanently delete this booking? This cannot be undone.')) return;
+  db.collection('bookings').doc(docId).delete()
+    .then(() => alert('Booking deleted!'))
+    .catch(err => { console.error(err); alert('❌ Could not delete: ' + err.message); });
+}
+
+// ================= QR UPLOAD (compressed + saved directly in Firestore, no paid Storage) =================
+function uploadQR(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const div = document.getElementById('currentQR');
+  div.innerHTML = 'Compressing & saving... <span class="upload-spinner"></span>';
+  compressImageToBase64(file, 800, 0.7)
+    .then(b64 => SETTINGS_DOC.set({ qrImageUrl: b64 }, { merge: true }))
+    .then(() => alert('QR Code uploaded successfully!'))
+    .catch(err => { console.error(err); alert('❌ Upload failed: ' + err.message); loadCurrentQR(); });
+}
+
+function loadCurrentQR(){
+  const div = document.getElementById('currentQR');
+  if(!div) return;
+  const qr = siteSettings.qrImageUrl;
+  if(qr){
+    div.innerHTML = `<img src="${qr}" alt="Payment QR"><br><p style="color:var(--text-light);margin-top:10px">Current Payment QR Code (live for all visitors)</p>`;
+  } else {
+    div.innerHTML = '<p style="color:var(--text-light);padding:20px">No QR code uploaded yet</p>';
+  }
+}
+
+function clearQR(){
+  SETTINGS_DOC.set({ qrImageUrl: firebase.firestore.FieldValue.delete() }, { merge: true })
+    .then(() => alert('QR code cleared!'))
+    .catch(err => { console.error(err); alert('❌ Could not clear QR: ' + err.message); });
+}
+
+// ================= ROOM IMAGE MANAGEMENT (compressed + saved directly in Firestore, no paid Storage) =================
+function loadAdminRooms(){
+  const container = document.getElementById('adminRoomsList');
+  if(!container) return;
+  const customImages = (siteSettings.roomImages) || {};
+
+  container.innerHTML = rooms.map(r => {
+    const customImg = customImages[r.id];
+    const displayImg = customImg || r.img;
+    return `
+      <div class="booking-card-admin" style="text-align:center">
+        <h4 style="color:var(--neon-cyan-light);font-family:'Playfair Display',serif;margin-bottom:15px;font-size:1.2rem">${r.name}</h4>
+        <div style="height:200px;border-radius:12px;overflow:hidden;margin-bottom:15px;border:2px solid rgba(0,229,255,0.3)">
+          <img src="${displayImg}" alt="${r.name}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22><rect fill=%22%23181828%22 width=%22400%22 height=%22200%22/><text fill=%22%2300e5ff%22 font-size=%2220%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22>${r.name}</text></svg>'">
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <label class="qr-upload-label" style="font-size:0.85rem;padding:10px 20px" for="roomImg_${r.id}">📤 Upload New</label>
+          <input type="file" id="roomImg_${r.id}" accept="image/*" style="display:none" onchange="uploadRoomImage('${r.id}',event)">
+          ${customImg?`<button class="admin-btn cancel" onclick="deleteRoomImage('${r.id}')" style="padding:10px 20px;font-size:0.85rem">🗑️ Delete Custom</button>`:''}
+          ${customImg?`<button class="admin-btn complete" onclick="resetRoomImage('${r.id}')" style="padding:10px 20px;font-size:0.85rem">↩️ Use Default</button>`:''}
+        </div>
+        ${customImg?'<p style="color:#00e59a;margin-top:12px;font-size:0.85rem">✓ Custom image active (live for all visitors)</p>':'<p style="color:var(--text-light);margin-top:12px;font-size:0.85rem">Default image</p>'}
+      </div>
+    `;
+  }).join('');
+}
+
+function uploadRoomImage(roomId, event){
+  const file = event.target.files[0];
+  if(!file) return;
+  compressImageToBase64(file, 900, 0.6)
+    .then(b64 => SETTINGS_DOC.set({ roomImages: { [roomId]: b64 } }, { merge: true }))
+    .then(() => alert('Room image updated successfully!'))
+    .catch(err => { console.error(err); alert('❌ Upload failed: ' + err.message); });
+}
+
+function deleteRoomImage(roomId){
+  if(!confirm('Delete custom image for this room?')) return;
+  SETTINGS_DOC.set({ roomImages: { [roomId]: firebase.firestore.FieldValue.delete() } }, { merge: true })
+    .then(() => alert('Custom image deleted!'))
+    .catch(err => { console.error(err); alert('❌ Could not delete: ' + err.message); });
+}
+
+function resetRoomImage(roomId){
+  deleteRoomImage(roomId);
+}
+
+function loadSupport(){
+  const num = siteSettings.supportNumber || '+918003889312';
+  const el = document.getElementById('supportNumber');
+  if(el) el.textContent = num;
+  const inp = document.getElementById('supportInput');
+  if(inp) inp.value = num;
+  const cur = document.getElementById('supportCurrent');
+  if(cur) cur.textContent = num;
+}
+function saveSupport(){
+  const val = document.getElementById('supportInput').value.trim();
+  if(!val){alert('Enter a number');return}
+  SETTINGS_DOC.set({ supportNumber: val }, { merge: true })
+    .then(() => alert('Support number updated!'))
+    .catch(err => { console.error(err); alert('❌ Could not save: ' + err.message); });
+}
+
+
+function populateRoomSelect(){
+  const sel = document.getElementById('gRoomSelect');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">Select Room</option>' + rooms.map(r => `<option value="${r.id}">${r.name} — ₹${r.price}/night</option>`).join('');
+  // Sync if room already selected via card
+  if(selectedRoom) sel.value = selectedRoom.id;
+}
+
+function onRoomSelect(sel){
+  const id = sel.value;
+  if(!id){selectedRoom=null; document.getElementById('gAmount').value=''; hideUserQR(); return;}
+  selectedRoom = rooms.find(r=>r.id===id);
+  calc();
+  loadUserQR();
+}
+
+function updateGuests(){
+  const count = parseInt(document.getElementById('gGuests').value) || 1;
+  const container = document.getElementById('guestDetailsContainer');
+  if(!container) return;
+  let html = '';
+  for(let i=2; i<=count; i++){
+    html += '<div class="guest-block" id="guestBlock_'+i+'">'+
+      '<h4>Guest '+i+' — Aadhar / ID Upload</h4>'+
+      '<div class="form-group" style="margin-bottom:10px">'+
+        '<label>Upload Aadhar / ID Card *</label>'+
+        '<input type="file" id="addAadharFile_'+i+'" accept="image/*" onchange="handleAadharUpload(this,'+i+')">'+
+      '</div>'+
+      '<div id="addAadharPreview_'+i+'" style="margin-top:10px;"></div>'+
+    '</div>';
+  }
+  container.innerHTML = html;
+}
+
+function handleAadharUpload(input, idx){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const previewId = (idx === 'primary') ? 'primaryAadharPreview' : 'addAadharPreview_'+idx;
+    const preview = document.getElementById(previewId);
+    if(preview){
+      preview.innerHTML = '<img src="'+e.target.result+'" alt="Aadhar" style="max-width:200px;border-radius:10px;border:2px solid rgba(0,229,255,0.3);box-shadow:0 5px 20px rgba(0,0,0,0.1)">';
+    }
+  };
+  reader.readAsDataURL(file);
+  // Store the raw File object for now; it gets compressed to base64 and saved in Firestore on submit
+  if(!window.aadharFiles) window.aadharFiles = {};
+  window.aadharFiles[idx] = file;
+}
+
+// Modify bookRoom to sync dropdown
+function syncRoomSelect(){
+  const sel = document.getElementById('gRoomSelect');
+  if(sel && selectedRoom) sel.value = selectedRoom.id;
+}
+
+// INIT
+populateRoomSelect();
+updateGuests();
+renderRooms();
+if(sessionStorage.getItem('admin_logged')==='true'){
+  showAdmin();
+  document.getElementById('adminLogin').style.display='none';
+  document.getElementById('adminDash').classList.add('active');
+  loadAdminBookings();
+  loadCurrentQR();
+  loadHotelImage();
+  loadSupport();
+}
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a241cda45bbe8aec',t:'MTc4NTU1NTQzNg=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
